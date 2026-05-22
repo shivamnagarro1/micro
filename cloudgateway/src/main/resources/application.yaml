@@ -1,0 +1,78 @@
+server:
+    port: 8084
+
+spring:
+    application:
+        name: API-GATEWAY
+    config:
+        import: configserver:http://localhost:8083
+
+    cloud:
+        gateway:
+            routes:
+                - id: CUSTOMER-MANAGEMENT-SERVICE
+                  uri: lb://CUSTOMER-MANAGEMENT-SERVICE
+                  predicates:
+                    - Path=/customer_service/**
+                  filters:
+                    - name: CircuitBreaker
+                      args:
+                        name: CUSTOMER-MANAGEMENT-SERVICE
+                        fallbackuri: forward:/customerManagementServiceFallback
+
+
+                - id: ACCOUNT-MANAGEMENT-SERVICE
+                  uri: lb://ACCOUNT-MANAGEMENT-SERVICE
+                  predicates:
+                    - Path=/account_service/**
+                  filters:
+                    - name: CircuitBreaker
+                      args:
+                        name: ACCOUNT-MANAGEMENT-SERVICE
+                        fallbackuri: forward:/accountManagementServiceFallback
+
+management:
+  health:
+    redis:
+      enabled: true
+
+
+
+
+
+
+
+# server:
+#     port: 8084
+
+# spring:
+#     application:
+#         name: API-GATEWAY
+#     config:
+#         import: configserver:http://localhost:8083
+
+#     cloud:
+#         gateway:
+#             routes:
+#                 - id: CUSTOMER-MANAGEMENT-SERVICE
+#                   uri: lb://CUSTOMER-MANAGEMENT-SERVICE
+#                   predicates:
+#                     - Path=/customer/**
+
+#                 - id: ACCOUNT-MANAGEMENT-SERVICE
+#                   uri: lb://ACCOUNT-MANAGEMENT-SERVICE
+#                   predicates:
+#                     - Path=/account/**
+
+#     # cloud:
+#     #     gateway:
+#     #         routes:
+#     #             - id: CUSTOMER-MANAGEMENT-SERVICE
+#     #               uri: lb://CUSTOMER-MANAGEMENT-SERVICE
+#     #               predicates:
+#     #                 - Path=/customer/**
+
+#     #             - id: ACCOUNT-MANAGEMENT-SERVICE
+#     #               uri: lb://ACCOUNT-MANAGEMENT-SERVICE
+#     #               predicates:
+#     #                 - Path=/account/**
